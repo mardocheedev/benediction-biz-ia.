@@ -79,7 +79,7 @@ function currentMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.g
 function pluralCount(n,one,many){return n+' '+(n===1?one:many)}
 async function loadMonthlyReport(){
  const selected=$('reportmonth').value||currentMonth();
- if(!/^\\d{4}-\\d{2}$/.test(selected)){msg('reportmsg','Veuillez sélectionner un mois valide.');return}
+ if(!/^\d{4}-\d{2}$/.test(selected)){msg('reportmsg','Veuillez sélectionner un mois valide.');return}
  const [year,month]=selected.split('-').map(Number);
  const start=selected+'-01';
  const next=new Date(Date.UTC(year,month,1));
