@@ -34,6 +34,16 @@
 <h3>Franc congolais (CDF)</h3>
 <div class="metric-grid"><div class="metric"><small>Ventes</small><strong id="reportCdfSales">0 FC</strong><small id="reportCdfSalesCount">0 vente</small></div><div class="metric"><small>Dépenses</small><strong id="reportCdfExpenses">0 FC</strong><small id="reportCdfExpensesCount">0 dépense</small></div><div class="metric"><small>Résultat net enregistré</small><strong id="reportCdfNet">0 FC</strong></div></div>
 <p class="notice">Important : ce résultat est un solde des opérations saisies, pas un bénéfice comptable certifié. Les coûts de stock, dettes, impôts ou autres éléments non enregistrés ne sont pas estimés.</p>
+<div class="divider"></div>
+<h2>Historique annuel et comparaison mensuelle</h2>
+<p class="muted">Compare les ventes, dépenses et résultats enregistrés mois par mois. USD et CDF sont présentés séparément.</p>
+<div class="no-print"><label for="reportyear">Année à consulter</label><select id="reportyear"></select></div>
+<div id="annualmsg" class="muted" aria-live="polite"></div>
+<h3>Dollar américain (USD)</h3>
+<div class="table-wrap"><table class="annual-table"><thead><tr><th>Mois</th><th>Ventes</th><th>Dépenses</th><th>Résultat net</th></tr></thead><tbody id="annualUsdRows"></tbody><tfoot><tr><th>Total annuel</th><th id="annualUsdSales">$0.00</th><th id="annualUsdExpenses">$0.00</th><th id="annualUsdNet">$0.00</th></tr></tfoot></table></div>
+<h3>Franc congolais (CDF)</h3>
+<div class="table-wrap"><table class="annual-table"><thead><tr><th>Mois</th><th>Ventes</th><th>Dépenses</th><th>Résultat net</th></tr></thead><tbody id="annualCdfRows"></tbody><tfoot><tr><th>Total annuel</th><th id="annualCdfSales">0 FC</th><th id="annualCdfExpenses">0 FC</th><th id="annualCdfNet">0 FC</th></tr></tfoot></table></div>
+<p class="notice">Le résultat net est calculé uniquement à partir des ventes et dépenses enregistrées dans la plateforme. Il ne représente pas nécessairement le bénéfice comptable réel.</p>
 </section>
 <section class="panel" id="clients">
 <h2 id="formtitle">Ajouter un client</h2><label>Nom complet *</label><input id="cname" placeholder="Nom du client"><div class="grid"><div><label>Téléphone</label><input id="cphone" placeholder="Téléphone"></div><div><label>E-mail</label><input id="cemail" type="email" placeholder="E-mail"></div></div><button id="addclient">Enregistrer le client</button><button id="cancelEdit" class="secondary hidden">Annuler</button><div id="clientmsg" class="muted"></div><h3>Mes clients</h3><div id="clientslist"></div>
@@ -74,7 +84,46 @@ $('cancelexpense').onclick=resetExpense;
 $('saveexpense').onclick=async()=>{const description=$('edesc').value.trim(),amount=Number($('eamount').value),expense_date=$('edate').value;if(!description||!expense_date||$('eamount').value===''||!Number.isFinite(amount)||amount<=0){msg('expensemsg','Renseignez la description, une date et un montant supérieur à zéro.');return}const payload={description,amount,currency:$('ecurrency').value,expense_date};const result=editingExpenseId?await supabase.from('expenses').update(payload).eq('id',editingExpenseId):await supabase.from('expenses').insert({...payload,user_id:session.user.id});msg('expensemsg',result.error?'Erreur : '+result.error.message:(editingExpenseId?'Dépense modifiée.':'Dépense enregistrée.'));if(!result.error){resetExpense();await loadExpenses();await refreshDashboard()}};
 async function loadSales(){const {data,error}=await supabase.from('sales').select('id,description,amount,currency,sale_date,client_id').order('sale_date',{ascending:false}).order('created_at',{ascending:false});if(error){msg('saleslist','Erreur : '+error.message);return}const box=$('saleslist');box.replaceChildren();if(!data?.length){box.textContent='Aucune vente enregistrée.';return}data.forEach(s=>{const c=clientsCache.find(x=>x.id===s.client_id);const div=document.createElement('div');div.className='entry';const left=document.createElement('div');left.textContent=s.description;const small=document.createElement('small');small.textContent=(s.sale_date||'')+(c?' · '+c.name:'');left.append(small);const right=document.createElement('div');right.className='actions';const amount=document.createElement('span');amount.className='pill';amount.textContent=money(s.amount,s.currency);const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier';edit.onclick=()=>{editingSaleId=s.id;$('sdesc').value=s.description;$('samount').value=s.amount;$('scurrency').value=s.currency;$('sdate').value=s.sale_date;$('sclient').value=s.client_id||'';$('saletitle').textContent='Modifier la vente';$('savesale').textContent='Enregistrer les modifications';show('cancelsale',true);document.querySelector('[data-tab="sales"]').click()};const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';del.onclick=async()=>{if(!confirm('Supprimer cette vente ?'))return;const {error}=await supabase.from('sales').delete().eq('id',s.id);if(error)alert(error.message);else{await loadSales();await refreshDashboard()}};right.append(amount,edit,del);div.append(left,right);box.append(div)})}
 async function loadExpenses(){const {data,error}=await supabase.from('expenses').select('id,description,amount,currency,expense_date').order('expense_date',{ascending:false}).order('created_at',{ascending:false});if(error){msg('expenseslist','Erreur : '+error.message);return}const box=$('expenseslist');box.replaceChildren();if(!data?.length){box.textContent='Aucune dépense enregistrée.';return}data.forEach(e=>{const div=document.createElement('div');div.className='entry';const left=document.createElement('div');left.textContent=e.description;const small=document.createElement('small');small.textContent=e.expense_date||'';left.append(small);const right=document.createElement('div');right.className='actions';const amount=document.createElement('span');amount.className='pill';amount.textContent=money(e.amount,e.currency);const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier';edit.onclick=()=>{editingExpenseId=e.id;$('edesc').value=e.description;$('eamount').value=e.amount;$('ecurrency').value=e.currency;$('edate').value=e.expense_date;$('expensetitle').textContent='Modifier la dépense';$('saveexpense').textContent='Enregistrer les modifications';show('cancelexpense',true);document.querySelector('[data-tab="expenses"]').click()};const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';del.onclick=async()=>{if(!confirm('Supprimer cette dépense ?'))return;const {error}=await supabase.from('expenses').delete().eq('id',e.id);if(error)alert(error.message);else{await loadExpenses();await refreshDashboard()}};right.append(amount,edit,del);div.append(left,right);box.append(div)})}
-async function refreshDashboard(){const [{data:sales,error:se},{data:expenses,error:ee}]=await Promise.all([supabase.from('sales').select('amount,currency'),supabase.from('expenses').select('amount,currency')]);if(se||ee){console.error(se||ee);return}for(const cur of ['USD','CDF']){const s=(sales||[]).filter(x=>x.currency===cur).reduce((a,x)=>a+Number(x.amount||0),0),e=(expenses||[]).filter(x=>x.currency===cur).reduce((a,x)=>a+Number(x.amount||0),0);$(cur==='USD'?'usdSales':'cdfSales').textContent=money(s,cur);$(cur==='USD'?'usdExpenses':'cdfExpenses').textContent=money(e,cur);$(cur==='USD'?'usdBalance':'cdfBalance').textContent=money(s-e,cur)}await loadMonthlyReport()}
+async function refreshDashboard(){const [{data:sales,error:se},{data:expenses,error:ee}]=await Promise.all([supabase.from('sales').select('amount,currency'),supabase.from('expenses').select('amount,currency')]);if(se||ee){console.error(se||ee);return}for(const cur of ['USD','CDF']){const s=(sales||[]).filter(x=>x.currency===cur).reduce((a,x)=>a+Number(x.amount||0),0),e=(expenses||[]).filter(x=>x.currency===cur).reduce((a,x)=>a+Number(x.amount||0),0);$(cur==='USD'?'usdSales':'cdfSales').textContent=money(s,cur);$(cur==='USD'?'usdExpenses':'cdfExpenses').textContent=money(e,cur);$(cur==='USD'?'usdBalance':'cdfBalance').textContent=money(s-e,cur)}await loadMonthlyReport();await loadAnnualReport()}
+
+function currentYear(){return String(new Date().getFullYear())}
+function buildYearOptions(){
+ const sel=$('reportyear'),year=Number(currentYear());
+ sel.replaceChildren();
+ for(let y=year;y>=year-10;y--)sel.add(new Option(String(y),String(y)));
+ sel.value=currentYear();
+ sel.onchange=loadAnnualReport;
+}
+function formatMonthName(year,month){
+ return new Intl.DateTimeFormat('fr-FR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(year,month-1,1)));
+}
+async function loadAnnualReport(){
+ const year=Number($('reportyear').value);
+ if(!Number.isInteger(year)||year<2000||year>2100){msg('annualmsg','Veuillez sélectionner une année valide.');return}
+ const start=year+'-01-01',end=(year+1)+'-01-01';
+ const [{data:sales,error:se},{data:expenses,error:ee}]=await Promise.all([
+  supabase.from('sales').select('amount,currency,sale_date').gte('sale_date',start).lt('sale_date',end),
+  supabase.from('expenses').select('amount,currency,expense_date').gte('expense_date',start).lt('expense_date',end)
+ ]);
+ if(se||ee){msg('annualmsg','Impossible de charger l’historique annuel : '+(se||ee).message);return}
+ for(const cur of ['USD','CDF']){
+  const prefix=cur==='USD'?'Usd':'Cdf',salesByMonth=Array(12).fill(0),expensesByMonth=Array(12).fill(0);
+  (sales||[]).filter(x=>x.currency===cur).forEach(x=>{const m=Number(String(x.sale_date).slice(5,7))-1;if(m>=0&&m<12)salesByMonth[m]+=Number(x.amount||0)});
+  (expenses||[]).filter(x=>x.currency===cur).forEach(x=>{const m=Number(String(x.expense_date).slice(5,7))-1;if(m>=0&&m<12)expensesByMonth[m]+=Number(x.amount||0)});
+  const tbody=$('annual'+prefix+'Rows');tbody.replaceChildren();
+  let totalS=0,totalE=0;
+  for(let i=0;i<12;i++){
+   const tr=document.createElement('tr'),values=[formatMonthName(year,i+1),money(salesByMonth[i],cur),money(expensesByMonth[i],cur),money(salesByMonth[i]-expensesByMonth[i],cur)];
+   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+   tbody.append(tr);totalS+=salesByMonth[i];totalE+=expensesByMonth[i];
+  }
+  $('annual'+prefix+'Sales').textContent=money(totalS,cur);
+  $('annual'+prefix+'Expenses').textContent=money(totalE,cur);
+  $('annual'+prefix+'Net').textContent=money(totalS-totalE,cur);
+ }
+ msg('annualmsg','Historique annuel actualisé pour '+year+'.');
+}
+
 function currentMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function pluralCount(n,one,many){return n+' '+(n===1?one:many)}
 async function loadMonthlyReport(){
@@ -104,6 +153,7 @@ async function loadMonthlyReport(){
  msg('reportmsg','Rapport actualisé à partir des opérations enregistrées.');
 }
 $('reportmonth').value=currentMonth();
+buildYearOptions();
 $('reportmonth').onchange=loadMonthlyReport;
 $('printreport').onclick=()=>window.print();
 
