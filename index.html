@@ -25,6 +25,7 @@
 
 <section class="panel" id="reports">
 <h2>Rapports mensuels</h2>
+<button id="gotoannual" type="button" class="secondary">Voir l’historique annuel ↓</button>
 <p class="muted">Analyse des ventes et dépenses du mois sélectionné. Les devises restent séparées. Le résultat net présenté correspond aux ventes moins les dépenses enregistrées.</p>
 <div class="no-print"><label for="reportmonth">Mois à consulter</label><input id="reportmonth" type="month"><button id="printreport" class="secondary" type="button">Imprimer / Enregistrer en PDF</button></div>
 <div id="reportmsg" class="muted" aria-live="polite"></div>
@@ -35,6 +36,7 @@
 <div class="metric-grid"><div class="metric"><small>Ventes</small><strong id="reportCdfSales">0 FC</strong><small id="reportCdfSalesCount">0 vente</small></div><div class="metric"><small>Dépenses</small><strong id="reportCdfExpenses">0 FC</strong><small id="reportCdfExpensesCount">0 dépense</small></div><div class="metric"><small>Résultat net enregistré</small><strong id="reportCdfNet">0 FC</strong></div></div>
 <p class="notice">Important : ce résultat est un solde des opérations saisies, pas un bénéfice comptable certifié. Les coûts de stock, dettes, impôts ou autres éléments non enregistrés ne sont pas estimés.</p>
 <div class="divider"></div>
+<div id="annual-history"></div>
 <h2>Historique annuel et comparaison mensuelle</h2>
 <p class="muted">Compare les ventes, dépenses et résultats enregistrés mois par mois. USD et CDF sont présentés séparément.</p>
 <div class="no-print"><label for="reportyear">Année à consulter</label><select id="reportyear"></select></div>
@@ -153,6 +155,7 @@ async function loadMonthlyReport(){
  msg('reportmsg','Rapport actualisé à partir des opérations enregistrées.');
 }
 $('reportmonth').value=currentMonth();
+$('gotoannual').onclick=()=> $('annual-history').scrollIntoView({behavior:'smooth',block:'start'});
 buildYearOptions();
 $('reportmonth').onchange=loadMonthlyReport;
 $('printreport').onclick=()=>window.print();
