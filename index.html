@@ -105,22 +105,30 @@ function formatMonthName(year,month){
 
 function renderTrendChart(containerId,bestId,year,cur,salesValues,expenseValues){
  const host=$(containerId);host.replaceChildren();
- const ns='http://www.w3.org/2000/svg',W=640,H=250,left=42,right=12,top=18,bottom=42,plotW=W-left-right,plotH=H-top-bottom;
+ const ns='http://www.w3.org/2000/svg',W=640,H=250,left=48,right=12,top=18,bottom=42,plotW=W-left-right,plotH=H-top-bottom;
  const maxVal=Math.max(1,...salesValues,...expenseValues),x=i=>left+(plotW/11)*i,y=v=>top+plotH-(v/maxVal)*plotH;
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');
  const title=document.createElementNS(ns,'title');title.textContent='Ventes et dépenses mensuelles '+cur+' '+year;svg.append(title);
- for(let k=0;k<=4;k++){const val=maxVal*k/4,yy=y(val),grid=document.createElementNS(ns,'line');grid.setAttribute('x1',left);grid.setAttribute('x2',W-right);grid.setAttribute('y1',yy);grid.setAttribute('y2',yy);grid.setAttribute('stroke','#dfe7e3');svg.append(grid);const lab=document.createElementNS(ns,'text');lab.setAttribute('x',left-7);lab.setAttribute('y',yy+4);lab.setAttribute('text-anchor','end');lab.setAttribute('font-size','10');lab.setAttribute('fill','#66756f');lab.textContent=val.toLocaleString('fr-FR',{maximumFractionDigits:0});svg.append(lab)}
- for(let k=0;k<=4;k++){const val=maxVal*k/4,yy=y(val),grid=document.createElementNS(ns,'line');grid.setAttribute('x1',left);grid.setAttribute('x2',W-right);grid.setAttribute('y1',yy);grid.setAttribute('y2',yy);grid.setAttribute('stroke','#dfe7e3');svg.append(grid);const lab=document.createElementNS(ns,'text');lab.setAttribute('x',left-7);lab.setAttribute('y',yy+4);lab.setAttribute('text-anchor','end');lab.setAttribute('font-size','10');lab.setAttribute('fill','#66756f');lab.textContent=val.toLocaleString('fr-FR',{minimumFractionDigits:cur==='USD'?2:0,maximumFractionDigits:cur==='USD'?2:0});svg.append(lab)}
- const makeLine=(values,color,offset,dashed)=>{const line=document.createElementNS(ns,'polyline');line.setAttribute('points',values.map((v,i)=>x(i)+','+y(v)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');if(dashed)line.setAttribute('stroke-dasharray','6 4');svg.append(line);values.forEach((v,i)=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x(i)+offset);c.setAttribute('cy',y(v));c.setAttribute('r','4');c.setAttribute('fill',color);const t=document.createElementNS(ns,'title');t.textContent=formatMonthName(year,i+1)+': '+money(v,cur);c.append(t);svg.append(c)})};
+ for(let k=0;k<=4;k++){
+  const val=maxVal*k/4,yy=y(val),grid=document.createElementNS(ns,'line');grid.setAttribute('x1',left);grid.setAttribute('x2',W-right);grid.setAttribute('y1',yy);grid.setAttribute('y2',yy);grid.setAttribute('stroke','#dfe7e3');svg.append(grid);
+  const lab=document.createElementNS(ns,'text');lab.setAttribute('x',left-7);lab.setAttribute('y',yy+4);lab.setAttribute('text-anchor','end');lab.setAttribute('font-size','10');lab.setAttribute('fill','#66756f');lab.textContent=val.toLocaleString('fr-FR',{minimumFractionDigits:cur==='USD'?2:0,maximumFractionDigits:cur==='USD'?2:0});svg.append(lab);
+ }
+ const makeLine=(values,color,offset,dashed)=>{
+  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',values.map((v,i)=>x(i)+','+y(v)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');if(dashed)line.setAttribute('stroke-dasharray','6 4');svg.append(line);
+  values.forEach((v,i)=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x(i)+offset);c.setAttribute('cy',y(v));c.setAttribute('r','4');c.setAttribute('fill',color);const t=document.createElementNS(ns,'title');t.textContent=formatMonthName(year,i+1)+': '+money(v,cur);c.append(t);svg.append(c)});
+ };
  makeLine(expenseValues,'#b66b35',5,true);makeLine(salesValues,'#125d4b',-5,false);
+ const shortMonths=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
  shortMonths.forEach((m,i)=>{const t=document.createElementNS(ns,'text');t.setAttribute('x',x(i));t.setAttribute('y',H-14);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','10');t.setAttribute('fill','#465650');t.textContent=m;svg.append(t)});
  host.append(svg);
  const legend=document.createElement('div');legend.className='chart-legend';legend.innerHTML='<span><i class="chart-dot"></i> Ventes</span><span><i class="chart-dot expense"></i> Dépenses</span>';host.append(legend);
- const net=salesValues.map((v,i)=>v-expenseValues[i]);let best=0;for(let i=1;i<12;i++)if(net[i]>net[best])best=i;
  const active=salesValues.map((v,i)=>({month:i,net:v-expenseValues[i],active:v!==0||expenseValues[i]!==0})).filter(v=>v.active);
  if(!active.length){$(bestId).textContent='Aucune opération enregistrée pour cette année.';return}
  const bestNet=Math.max(...active.map(v=>v.net)),bestMonths=active.filter(v=>Math.abs(v.net-bestNet)<0.000001);
  $(bestId).textContent=bestMonths.length>1?'Égalité : meilleur solde sur '+bestMonths.map(v=>formatMonthName(year,v.month+1)).join(', ')+' ('+money(bestNet,cur)+').':'Meilleur solde mensuel actif : '+formatMonthName(year,bestMonths[0].month+1)+' ('+money(bestNet,cur)+').';
+}
+async function loadAnnualReport(){
+ const year=Number($('reportyear').value);
  if(!Number.isInteger(year)||year<2000||year>2100){msg('annualmsg','Veuillez sélectionner une année valide.');return}
  const start=year+'-01-01',end=(year+1)+'-01-01';
  const [{data:sales,error:se},{data:expenses,error:ee}]=await Promise.all([
@@ -132,21 +140,16 @@ function renderTrendChart(containerId,bestId,year,cur,salesValues,expenseValues)
   const prefix=cur==='USD'?'Usd':'Cdf',salesByMonth=Array(12).fill(0),expensesByMonth=Array(12).fill(0);
   (sales||[]).filter(x=>x.currency===cur).forEach(x=>{const m=Number(String(x.sale_date).slice(5,7))-1;if(m>=0&&m<12)salesByMonth[m]+=Number(x.amount||0)});
   (expenses||[]).filter(x=>x.currency===cur).forEach(x=>{const m=Number(String(x.expense_date).slice(5,7))-1;if(m>=0&&m<12)expensesByMonth[m]+=Number(x.amount||0)});
-  const tbody=$('annual'+prefix+'Rows');tbody.replaceChildren();
-  let totalS=0,totalE=0;
+  const tbody=$('annual'+prefix+'Rows');tbody.replaceChildren();let totalS=0,totalE=0;
   for(let i=0;i<12;i++){
    const tr=document.createElement('tr'),values=[formatMonthName(year,i+1),money(salesByMonth[i],cur),money(expensesByMonth[i],cur),money(salesByMonth[i]-expensesByMonth[i],cur)];
-   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
-   tbody.append(tr);totalS+=salesByMonth[i];totalE+=expensesByMonth[i];
+   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tbody.append(tr);totalS+=salesByMonth[i];totalE+=expensesByMonth[i];
   }
-  $('annual'+prefix+'Sales').textContent=money(totalS,cur);
-  $('annual'+prefix+'Expenses').textContent=money(totalE,cur);
-  $('annual'+prefix+'Net').textContent=money(totalS-totalE,cur);
+  $('annual'+prefix+'Sales').textContent=money(totalS,cur);$('annual'+prefix+'Expenses').textContent=money(totalE,cur);$('annual'+prefix+'Net').textContent=money(totalS-totalE,cur);
   renderTrendChart('annual'+prefix+'Chart','annual'+prefix+'Best',year,cur,salesByMonth,expensesByMonth);
  }
  msg('annualmsg','Historique annuel actualisé pour '+year+'.');
 }
-
 function currentMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function pluralCount(n,one,many){return n+' '+(n===1?one:many)}
 async function loadMonthlyReport(){
