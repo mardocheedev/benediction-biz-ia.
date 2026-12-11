@@ -6,7 +6,7 @@
 <style>
 :root{--bg:#f3f6f5;--ink:#172b27;--brand:#125d4b;--card:#fff;--muted:#66756f;--line:#dfe7e3;--red:#a33636}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}header{background:var(--brand);color:#fff;padding:20px 16px}header h1{margin:0;font-size:1.35rem}header p{margin:5px 0 0;opacity:.88}main{max-width:1000px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0;box-shadow:0 2px 10px #10203008}h2{font-size:1.08rem;margin:0 0 12px}h3{font-size:1rem;margin:18px 0 8px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #cfd8d3;border-radius:9px;margin:5px 0 10px;background:#fff;color:var(--ink)}label{font-size:.9rem;font-weight:600}button{border:0;border-radius:9px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:650;margin:4px 4px 4px 0;cursor:pointer}button.secondary{background:#e8efeb;color:var(--ink)}button.danger{background:var(--red)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hidden{display:none!important}.muted{color:var(--muted);font-size:.9rem}.status{padding:10px;border-radius:8px;background:#eef6f2;color:#135d4b;margin:8px 0;overflow-wrap:anywhere}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{flex:1;min-width:100px}.tabs button.active{background:#0a3d32}.panel{display:none}.panel.active{display:block}.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.metric{background:#f6f8f7;border:1px solid var(--line);border-radius:10px;padding:12px}.metric small{display:block;color:var(--muted);margin-bottom:5px}.metric strong{font-size:1.12rem;overflow-wrap:anywhere}.entry{padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.entry small{display:block;color:var(--muted)}.pill{font-size:.78rem;background:#e8efeb;border-radius:20px;padding:3px 8px;white-space:nowrap}.actions{display:flex;gap:4px;flex-wrap:wrap}.actions button{font-size:.83rem;padding:7px 9px}.notice{font-size:.88rem;color:var(--muted);margin-top:8px}@media(max-width:650px){.grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr 1fr}.entry{align-items:flex-start;flex-wrap:wrap}}
 .trend-chart{width:100%;overflow:hidden;background:#f8faf9;border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}.trend-chart svg{display:block;width:100%;height:auto}.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:5px 0 10px}.chart-legend span{display:flex;align-items:center;gap:6px}.chart-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--brand)}.chart-dot.expense{background:#b66b35}.best-month{font-weight:650;color:var(--ink)}
-@media print{body *{visibility:hidden!important}#reports,#reports *{visibility:visible!important}#reports{display:block!important;position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0}.no-print{display:none!important}}
+@media print{@page{size:auto;margin:14mm}body *{visibility:hidden!important}#monthly-print,#monthly-print *{visibility:visible!important}#monthly-print{display:block!important;position:absolute;left:0;top:0;width:100%;color:#172b25;background:#fff}#monthly-print .metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#monthly-print .metric{break-inside:avoid;border:1px solid #d8e1dc;padding:12px;border-radius:8px}#monthly-print h3{break-after:avoid}.no-print{display:none!important}}
 </style>
 </head>
 <body>
@@ -29,13 +29,15 @@
 <button id="gotoannual" type="button" class="secondary">Voir l’historique annuel ↓</button>
 <p class="muted">Analyse des ventes et dépenses du mois sélectionné. Les devises restent séparées. Le résultat net présenté correspond aux ventes moins les dépenses enregistrées.</p>
 <div class="no-print"><label for="reportmonth">Mois à consulter</label><input id="reportmonth" type="month"><button id="printreport" class="secondary" type="button">Imprimer / Enregistrer en PDF</button></div>
-<div id="reportmsg" class="muted" aria-live="polite"></div>
+<div id="monthly-print">
+<div id="reportmsg" class="muted no-print" aria-live="polite"></div>
 <h3 id="reporttitle">Rapport du mois</h3>
 <h3>Dollar américain (USD)</h3>
 <div class="metric-grid"><div class="metric"><small>Ventes</small><strong id="reportUsdSales">$0.00</strong><small id="reportUsdSalesCount">0 vente</small></div><div class="metric"><small>Dépenses</small><strong id="reportUsdExpenses">$0.00</strong><small id="reportUsdExpensesCount">0 dépense</small></div><div class="metric"><small>Résultat net enregistré</small><strong id="reportUsdNet">$0.00</strong></div></div>
 <h3>Franc congolais (CDF)</h3>
 <div class="metric-grid"><div class="metric"><small>Ventes</small><strong id="reportCdfSales">0 FC</strong><small id="reportCdfSalesCount">0 vente</small></div><div class="metric"><small>Dépenses</small><strong id="reportCdfExpenses">0 FC</strong><small id="reportCdfExpensesCount">0 dépense</small></div><div class="metric"><small>Résultat net enregistré</small><strong id="reportCdfNet">0 FC</strong></div></div>
 <p class="notice">Important : ce résultat est un solde des opérations saisies, pas un bénéfice comptable certifié. Les coûts de stock, dettes, impôts ou autres éléments non enregistrés ne sont pas estimés.</p>
+</div>
 <div class="divider"></div>
 <div id="annual-history"></div>
 <h2>Historique annuel et comparaison mensuelle</h2>
@@ -182,7 +184,7 @@ $('reportmonth').value=currentMonth();
 $('gotoannual').onclick=()=> $('annual-history').scrollIntoView({behavior:'smooth',block:'start'});
 buildYearOptions();
 $('reportmonth').onchange=loadMonthlyReport;
-$('printreport').onclick=()=>window.print();
+$('printreport').onclick=async()=>{await loadMonthlyReport();window.print()};
 
 init();
 </script>
