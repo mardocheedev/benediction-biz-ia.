@@ -114,7 +114,7 @@ function renderTrendChart(containerId,bestId,year,cur,salesValues,expenseValues)
   const lab=document.createElementNS(ns,'text');lab.setAttribute('x',left-7);lab.setAttribute('y',yy+4);lab.setAttribute('text-anchor','end');lab.setAttribute('font-size','10');lab.setAttribute('fill','#66756f');lab.textContent=val.toLocaleString('fr-FR',{minimumFractionDigits:cur==='USD'?2:0,maximumFractionDigits:cur==='USD'?2:0});svg.append(lab);
  }
  const makeLine=(values,color,offset,dashed)=>{
-  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',values.map((v,i)=>x(i)+','+y(v)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');if(dashed)line.setAttribute('stroke-dasharray','6 4');svg.append(line);
+  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',values.map((v,i)=>(x(i)+offset)+','+y(v)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');if(dashed)line.setAttribute('stroke-dasharray','6 4');svg.append(line);
   values.forEach((v,i)=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x(i)+offset);c.setAttribute('cy',y(v));c.setAttribute('r','4');c.setAttribute('fill',color);const t=document.createElementNS(ns,'title');t.textContent=formatMonthName(year,i+1)+': '+money(v,cur);c.append(t);svg.append(c)});
  };
  makeLine(expenseValues,'#b66b35',5,true);makeLine(salesValues,'#125d4b',-5,false);
