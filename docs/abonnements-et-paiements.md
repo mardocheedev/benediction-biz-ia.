@@ -1,6 +1,6 @@
 # Bénédiction Biz IA — Spécification des abonnements et paiements
 
-**Statut :** préparation uniquement — aucune migration ni modification de la base de données effectuée.  
+**Statut :** tables de base créées dans Supabase ; aucune intégration de paiement ni activation d'abonnement n'est encore en place.  
 **Version :** 1.0 — 23 décembre 2026.
 
 ## 1. Offres commerciales proposées
@@ -64,7 +64,7 @@ Pour ne pas mélanger identité et historique financier, proposition de deux tab
 - `status` : `pending`, `paid`, `failed`, `refunded`.
 - `created_at`, `paid_at`, et métadonnées minimales utiles à l'audit.
 
-Les noms exacts, contraintes, index et politiques RLS seront adaptés à la documentation officielle du prestataire avant migration.
+Les tables `public.subscriptions` et `public.payments` ont été créées sans toucher aux tables métier existantes. Les politiques RLS autorisent uniquement la lecture de ses propres lignes par un utilisateur connecté ; les écritures client sont interdites. Les détails d'intégration fournisseur restent à adapter à sa documentation officielle.
 
 ## 5. Sécurité obligatoire
 
@@ -92,9 +92,9 @@ Les noms exacts, contraintes, index et politiques RLS seront adaptés à la docu
 - L'application utilise GitHub Pages et Supabase Auth.
 - Les fonctions clients, ventes, dépenses, rapports, sauvegarde/restauration et exports CSV sont présentes dans le code.
 - Aucun système d'abonnement ni de paiement n'a encore été implémenté.
-- Aucune table d'abonnements ou de paiements n'a été créée dans cette préparation.
+- Les tables `subscriptions` et `payments` existent, sont protégées par RLS et ne contiennent encore aucune ligne.
 - Cette spécification ne modifie ni les comptes ni les données existantes.
 
 ## 8. Prochaine étape
 
-Après réception et vérification des conditions SerdiPay, finaliser le modèle de données et les politiques RLS, puis réaliser une migration non destructive, la fonction serveur de paiement et les tests Sandbox. Ne pas activer les paiements réels avant les tests et la validation du contrat marchand.
+Après réception et vérification des conditions SerdiPay, développer la fonction serveur de paiement, les webhooks authentifiés et les tests Sandbox. Les abonnements des comptes existants devront être initialisés prudemment avant d'afficher leur formule dans l'application. Ne pas activer les paiements réels avant les tests et la validation du contrat marchand.
