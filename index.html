@@ -142,7 +142,10 @@ function renderTrendChart(containerId,bestId,year,cur,salesValues,expenseValues)
  const active=salesValues.map((v,i)=>({month:i,net:v-expenseValues[i],active:v!==0||expenseValues[i]!==0})).filter(v=>v.active);
  if(!active.length){$(bestId).textContent='Aucune opération enregistrée pour cette année.';return}
  const bestNet=Math.max(...active.map(v=>v.net)),bestMonths=active.filter(v=>Math.abs(v.net-bestNet)<0.000001);
- $(bestId).textContent=bestMonths.length>1?'Égalité : meilleur solde sur '+bestMonths.map(v=>formatMonthName(year,v.month+1)).join(', ')+' ('+money(bestNet,cur)+').':'Meilleur solde mensuel actif : '+formatMonthName(year,bestMonths[0].month+1)+' ('+money(bestNet,cur)+').';
+ const worstNet=Math.min(...active.map(v=>v.net)),worstMonths=active.filter(v=>Math.abs(v.net-worstNet)<0.000001);
+ const bestText=bestMonths.length>1?'Meilleur solde : égalité entre '+bestMonths.map(v=>formatMonthName(year,v.month+1)).join(', ')+' ('+money(bestNet,cur)+').':'Meilleur solde : '+formatMonthName(year,bestMonths[0].month+1)+' ('+money(bestNet,cur)+').';
+ const worstText=worstMonths.length>1?'Solde le plus faible : égalité entre '+worstMonths.map(v=>formatMonthName(year,v.month+1)).join(', ')+' ('+money(worstNet,cur)+').':'Solde le plus faible : '+formatMonthName(year,worstMonths[0].month+1)+' ('+money(worstNet,cur)+').';
+ $(bestId).textContent=bestText+' '+worstText;
 }
 async function loadAnnualReport(){
  const year=Number($('reportyear').value);
