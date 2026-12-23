@@ -1,7 +1,7 @@
 # Bénédiction Biz IA — Spécification des abonnements et paiements
 
-**Statut :** tables de base créées dans Supabase ; aucune intégration de paiement ni activation d'abonnement n'est encore en place.  
-**Version :** 1.0 — 23 décembre 2026.
+**Statut :** tables créées ; attribution automatique de Découverte configurée ; intégration de paiement non activée.  
+**Version :** 1.1 — 23 décembre 2026.
 
 ## 1. Offres commerciales proposées
 
@@ -40,11 +40,11 @@ Les fonctions « gestion d'équipe » et « automatisations avancées » ne doiv
 - Un remboursement confirmé doit être enregistré et traité selon une règle de révocation à définir dans le contrat marchand.
 - Les montants en CDF doivent être affichés avant paiement avec un taux et une durée de validité clairement communiqués. Le taux de change ne doit pas être inventé ni figé sans source.
 
-## 4. Architecture de données envisagée — non appliquée
+## 4. Architecture de données appliquée
 
 La table `profiles` actuelle contient seulement `id`, `full_name` et `created_at`. Les tables `clients`, `sales` et `expenses` existent déjà et ont RLS activé.
 
-Pour ne pas mélanger identité et historique financier, proposition de deux tables distinctes :
+Pour ne pas mélanger identité et historique financier, deux tables distinctes ont été créées :
 
 ### `subscriptions`
 - `id` UUID, clé primaire.
@@ -64,7 +64,7 @@ Pour ne pas mélanger identité et historique financier, proposition de deux tab
 - `status` : `pending`, `paid`, `failed`, `refunded`.
 - `created_at`, `paid_at`, et métadonnées minimales utiles à l'audit.
 
-Les tables `public.subscriptions` et `public.payments` ont été créées sans toucher aux tables métier existantes. Les politiques RLS autorisent uniquement la lecture de ses propres lignes par un utilisateur connecté ; les écritures client sont interdites. Les détails d'intégration fournisseur restent à adapter à sa documentation officielle.
+Les tables `public.subscriptions` et `public.payments` ont été créées sans toucher aux tables métier existantes. Les politiques RLS autorisent uniquement la lecture de ses propres lignes par un utilisateur connecté ; les écritures client sont interdites. Une fonction de déclenchement privée, non accessible aux rôles `anon` et `authenticated`, attribue automatiquement `discovery` à chaque nouvel utilisateur. Les trois comptes Auth déjà présents ont aussi reçu cette formule, sans écraser d'éventuelle ligne existante. Les détails d'intégration fournisseur restent à adapter à sa documentation officielle.
 
 ## 5. Sécurité obligatoire
 
@@ -91,10 +91,11 @@ Les tables `public.subscriptions` et `public.payments` ont été créées sans t
 
 - L'application utilise GitHub Pages et Supabase Auth.
 - Les fonctions clients, ventes, dépenses, rapports, sauvegarde/restauration et exports CSV sont présentes dans le code.
-- Aucun système d'abonnement ni de paiement n'a encore été implémenté.
-- Les tables `subscriptions` et `payments` existent, sont protégées par RLS et ne contiennent encore aucune ligne.
-- Cette spécification ne modifie ni les comptes ni les données existantes.
+- Le socle d'abonnement est en place : les trois comptes Auth existants ont chacun une ligne `discovery` active.
+- Un déclencheur `AFTER INSERT` distinct du déclencheur de profil attribue `discovery` aux futurs comptes. La fonction est dans le schéma privé et son exécution est interdite aux rôles client.
+- `payments` est vide ; aucun paiement ni abonnement payant n'a été activé.
+- Les tables métier `clients`, `sales` et `expenses` n'ont pas été modifiées.
 
 ## 8. Prochaine étape
 
-Après réception et vérification des conditions SerdiPay, développer la fonction serveur de paiement, les webhooks authentifiés et les tests Sandbox. Les abonnements des comptes existants devront être initialisés prudemment avant d'afficher leur formule dans l'application. Ne pas activer les paiements réels avant les tests et la validation du contrat marchand.
+Après réception et vérification des conditions SerdiPay, développer la fonction serveur de paiement, les webhooks authentifiés et les tests Sandbox. Ajouter l'affichage du plan actuel et de son échéance dans l'application, puis développer la fonction serveur de paiement. Ne pas activer les paiements réels avant les tests et la validation du contrat marchand.
