@@ -1,7 +1,7 @@
 # Bénédiction Biz IA — Spécification des abonnements et paiements
 
-**Statut :** tables créées ; attribution automatique de Découverte configurée ; intégration de paiement non activée.  
-**Version :** 1.1 — 23 décembre 2026.
+**Statut :** attribution automatique de Découverte configurée ; affichage de l'abonnement ajouté au tableau de bord ; intégration de paiement non activée.  
+**Version :** 1.2 — 23 décembre 2026.
 
 ## 1. Offres commerciales proposées
 
@@ -92,6 +92,7 @@ Les tables `public.subscriptions` et `public.payments` ont été créées sans t
 - L'application utilise GitHub Pages et Supabase Auth.
 - Les fonctions clients, ventes, dépenses, rapports, sauvegarde/restauration et exports CSV sont présentes dans le code.
 - Le socle d'abonnement est en place : les trois comptes Auth existants ont chacun une ligne `discovery` active.
+- Le tableau de bord interroge `subscriptions` pour afficher la formule, le statut et l'échéance du compte connecté. Une date dépassée est signalée à l'écran, sans modifier automatiquement le statut en base.
 - Un déclencheur `AFTER INSERT` distinct du déclencheur de profil attribue `discovery` aux futurs comptes. La fonction est dans le schéma privé et son exécution est interdite aux rôles client.
 - `payments` est vide ; aucun paiement ni abonnement payant n'a été activé.
 - Les tables métier `clients`, `sales` et `expenses` n'ont pas été modifiées.
