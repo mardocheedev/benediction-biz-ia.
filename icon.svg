@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#125d4b"/><path d="M256 386c-12-72-6-151 26-220 21-45 53-79 96-101-3 55-19 102-49 141-21 27-46 47-73 62 18-63 56-110 114-142-13 54-37 99-72 134-15 15-30 27-47 38 5-48 21-88 50-120-40 25-68 60-82 105-14-45-42-80-82-105 29 32 45 72 50 120-17-11-32-23-47-38-35-35-59-80-72-134 58 32 96 79 114 142-27-15-52-35-73-62-30-39-46-86-49-141 43 22 75 56 96 101 32 69 38 148 26 220z" fill="#b8e0a1"/><path d="M256 386c-38-42-72-61-119-65 30 35 68 57 119 65zm0 0c38-42 72-61 119-65-30 35-68 57-119 65z" fill="#e7f4df"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#063b2d"/><stop offset=".55" stop-color="#08783f"/><stop offset="1" stop-color="#003a2b"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a5"/><stop offset=".45" stop-color="#e8bd43"/><stop offset="1" stop-color="#b77b13"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8f6a5"/><stop offset="1" stop-color="#4fbd55"/></linearGradient>
+</defs>
+<rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)"/>
+<rect x="12" y="12" width="488" height="488" rx="108" fill="none" stroke="#28a94d" stroke-width="8"/>
+<path d="M114 252C68 183 75 115 91 83c70 20 116 67 131 139-40-39-76-58-113-61 38 33 68 72 91 119-40-7-69-15-86-28z" fill="url(#leaf)"/>
+<path d="M177 177c-5-62 25-112 76-145 28 57 27 112-3 166-12-38-30-66-54-84 9 34 11 68 5 103z" fill="#8cda68"/>
+<path d="M180 357c13-82 48-143 107-184 48-34 101-46 160-38-22 55-61 96-115 123-39 20-80 30-122 31 42-45 90-71 146-80-55-9-106 3-151 37-15 34-23 71-25 111z" fill="url(#leaf)"/>
+<path d="M158 380c75-20 143-37 204-79 43-30 78-70 105-120" fill="none" stroke="url(#gold)" stroke-width="25" stroke-linecap="round"/>
+<path d="M420 170l62-15-5 65" fill="none" stroke="url(#gold)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M174 415c57-33 112-47 164-43" fill="none" stroke="#f5d46d" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+<text x="256" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="214" font-weight="800" fill="#fff" stroke="#06412f" stroke-width="5" paint-order="stroke">B</text>
+<path d="M106 442h300" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+</svg>
