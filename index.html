@@ -181,6 +181,35 @@ async function loadSubscription(){
   const note=document.createElement('p');note.className='notice';
   note.textContent=overdue?'La date de fin est dépassée. Le renouvellement doit être vérifié ; aucun paiement ne sera considéré comme confirmé sans validation du prestataire.':data.plan_code==='discovery'?'Vous utilisez actuellement l’accès gratuit. Vos données restent associées à votre compte.':'Les paiements et renouvellements en ligne ne sont pas encore activés.';
   box.append(note);
+  const requestTitle=document.createElement('h4');requestTitle.textContent='Faire évoluer ma formule';requestTitle.style.margin='12px 0 6px';
+  box.append(requestTitle);
+  const requestInfo=document.createElement('p');requestInfo.className='muted';requestInfo.textContent='Tu peux signaler la formule qui t’intéresse. Cette demande ne déclenche aucun paiement et ne modifie pas ton abonnement.';
+  box.append(requestInfo);
+  const requestActions=document.createElement('div');requestActions.className='actions';
+  const requestMessage=document.createElement('p');requestMessage.className='notice';requestMessage.setAttribute('aria-live','polite');
+  const {data:pendingRequest,error:requestError}=await supabase.from('plan_change_requests').select('requested_plan,created_at').eq('user_id',session.user.id).eq('status','pending').maybeSingle();
+  if(requestError)throw requestError;
+  if(pendingRequest){
+   const names={essential:'Essentiel',professional:'Professionnel'};
+   requestMessage.textContent='Demande déjà envoyée pour la formule '+(names[pendingRequest.requested_plan]||pendingRequest.requested_plan)+'. Elle est en attente de traitement.';
+  }else{
+   for(const code of ['essential','professional']){
+    const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Demander '+(code==='essential'?'Essentiel':'Professionnel');
+    button.addEventListener('click',async()=>{
+     button.disabled=true;button.textContent='Envoi…';
+     const {error}=await supabase.from('plan_change_requests').insert({user_id:session.user.id,requested_plan:code});
+     if(error){
+      requestMessage.textContent=error.code==='23505'?'Une demande est déjà en attente pour ce compte.': 'Demande non envoyée : '+error.message;
+      button.disabled=false;button.textContent='Demander '+(code==='essential'?'Essentiel':'Professionnel');
+     }else{
+      requestMessage.textContent='Demande envoyée. Ton abonnement reste inchangé et aucun paiement n’a été effectué.';
+      requestActions.replaceChildren();
+     }
+    });
+    requestActions.append(button);
+   }
+  }
+  box.append(requestActions,requestMessage);
  }catch(e){
   box.replaceChildren();
   const heading=document.createElement('h3');heading.textContent='Mon abonnement';box.append(heading);
