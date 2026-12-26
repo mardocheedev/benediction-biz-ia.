@@ -69,6 +69,7 @@
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2>Tableau de bord</h2><button class="secondary" id="logout">Déconnexion</button></div>
 <div id="welcome" class="status"></div>
 <div id="subscriptionSummary" class="subscription-card" aria-live="polite"><h3>Mon abonnement</h3><p class="muted">Chargement de votre formule…</p></div>
+ <section class="card hidden" id="adminPanel"><h2>Administration des abonnements</h2><p class="muted">Espace réservé à l’administrateur. Accepter une demande ne confirme pas le paiement et n’active pas un forfait payant.</p><div id="adminRequests" aria-live="polite"><p class="muted">Chargement des demandes…</p></div></section>
 <div class="tabs"><button class="active" data-tab="overview">Finances</button><button data-tab="reports">Rapports</button><button data-tab="clients">Clients</button><button data-tab="sales">Ventes</button><button data-tab="expenses">Dépenses</button><button data-tab="backup">Sauvegarde</button></div>
 <section class="panel active" id="overview">
 <div class="entry" style="background:#eef6f2;border:1px solid #cfe3d8;border-radius:10px;padding:12px;margin-bottom:14px"><div><strong>Sécurise tes données</strong><small>Télécharge ou restaure une copie de tes clients, ventes et dépenses.</small></div><button id="openBackup" type="button">Sauvegarde</button></div>
@@ -161,7 +162,52 @@ $('savepassword').onclick=async()=>{msg('recoverymsg','');const p=$('newpassword
 $('logout').onclick=async()=>{await supabase.auth.signOut();session=null;show('dashboard',false);show('auth',true)};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
 $('openBackup').onclick=()=>{const tab=document.querySelector('[data-tab="backup"]');tab.click()};
-async function enter(){if(!session||entering)return;entering=true;try{show('landing',false);show('auth',false);show('dashboard',true);msg('welcome','Connecté : '+session.user.email);$('sdate').value=today();$('edate').value=today();await loadSubscription();await loadClients();await Promise.all([loadSales(),loadExpenses()]);await refreshDashboard()}finally{entering=false}}
+async function enter(){if(!session||entering)return;entering=true;try{show('landing',false);show('auth',false);show('dashboard',true);msg('welcome','Connecté : '+session.user.email);$('sdate').value=today();$('edate').value=today();await loadSubscription();await loadAdminPanel();await loadClients();await Promise.all([loadSales(),loadExpenses()]);await refreshDashboard()}finally{entering=false}}
+
+async function loadAdminPanel(){
+ const panel=$('adminPanel'),list=$('adminRequests');
+ show('adminPanel',false);
+ try{
+  const {data,error}=await supabase.rpc('admin_list_plan_requests');
+  if(error)throw error;
+  show('adminPanel',true);
+  list.replaceChildren();
+  if(!data||!data.length){
+   const empty=document.createElement('p');empty.className='muted';empty.textContent='Aucune demande pour le moment.';list.append(empty);return;
+  }
+  const plans={essential:'Essentiel',professional:'Professionnel'};
+  const labels={pending:'En attente',accepted:'Acceptée — paiement à vérifier',rejected:'Refusée'};
+  for(const request of data){
+   const card=document.createElement('article');card.className='entry';card.style.alignItems='flex-start';card.style.flexDirection='column';
+   const details=document.createElement('div');
+   const person=document.createElement('strong');person.textContent=request.full_name||request.user_email||'Client';details.append(person);
+   const email=document.createElement('small');email.textContent=request.user_email||'Adresse e-mail indisponible';details.append(email);
+   const plan=document.createElement('p');plan.style.margin='6px 0';plan.textContent='Formule demandée : '+(plans[request.requested_plan]||request.requested_plan);details.append(plan);
+   const status=document.createElement('span');status.className='pill';status.textContent=labels[request.status]||request.status;details.append(status);
+   const date=document.createElement('small');date.textContent='Reçue le '+new Date(request.created_at).toLocaleString('fr-FR');details.append(date);
+   card.append(details);
+   if(request.status==='pending'){
+    const actions=document.createElement('div');actions.className='actions';
+    for(const [next,label,klass] of [['accepted','Accepter la demande',''],['rejected','Refuser','danger']]){
+     const button=document.createElement('button');button.type='button';button.textContent=label;if(klass)button.className=klass;
+     button.addEventListener('click',async()=>{
+      button.disabled=true;button.textContent='Traitement…';
+      const {error:processError}=await supabase.rpc('admin_process_plan_request',{request_id:request.id,new_status:next});
+      if(processError){button.disabled=false;button.textContent=label;alert('Traitement impossible : '+processError.message);return}
+      await loadAdminPanel();
+     });
+     actions.append(button);
+    }
+    card.append(actions);
+   }else if(request.status==='accepted'){
+    const note=document.createElement('p');note.className='notice';note.textContent='À traiter séparément : vérifier le paiement avant toute activation.';card.append(note);
+   }
+   list.append(card);
+  }
+ }catch(e){
+  show('adminPanel',false);
+ }
+}
 async function loadSubscription(){
  const box=$('subscriptionSummary');
  box.innerHTML='<h3>Mon abonnement</h3><p class="muted">Chargement de votre formule…</p>';
