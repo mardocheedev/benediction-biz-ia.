@@ -50,7 +50,7 @@
    <h3>Essentiel</h3><div class="price">2 $ <small>/ mois</small></div>
    <ul><li>Tout le contenu de Découverte</li><li>Exportation des clients, ventes et dépenses en CSV</li><li>Pour exploiter vos données dans un tableur</li></ul>
    <button class="cta" type="button" onclick="document.getElementById('landingSignup').click()">Commencer gratuitement</button>
-   <p class="plan-note">Tarif proposé ; abonnement pas encore activé.</p>
+   <p class="plan-note">Les exports CSV restent gratuits pendant le lancement ; ils sont prévus dans cette formule.</p>
   </article>
   <article class="price-card">
    <h3>Professionnel</h3><div class="price">4 $ <small>/ mois</small></div>
@@ -59,7 +59,7 @@
    <p class="plan-note">Formule en préparation ; ses fonctions seront annoncées avant activation.</p>
   </article>
  </div>
- <p class="pricing-disclaimer">Les tarifs de 2 $ et 4 $ par mois sont nos tarifs de lancement proposés. Aucun paiement n'est demandé actuellement. Les fonctions avancées de la formule Professionnel ne sont pas encore disponibles.</p>
+ <p class="pricing-disclaimer">Les tarifs de 2 $ et 4 $ par mois sont nos tarifs de lancement proposés. Aucun paiement n'est demandé actuellement. Pendant le lancement, toutes les fonctions déjà disponibles, y compris les exports CSV, restent gratuites. Les fonctions avancées de la formule Professionnel ne sont pas encore disponibles.</p>
  <p class="landing-note">Accès gratuit au lancement. Vos données restent associées à votre compte.</p>
 </section>
 
@@ -230,7 +230,7 @@ async function loadSubscription(){
   item('Formule',plan);item('Statut',status);item('Échéance',endText);
   box.append(meta);
   const note=document.createElement('p');note.className='notice';
-  note.textContent=overdue?'La date de fin est dépassée. Le renouvellement doit être vérifié ; aucun paiement ne sera considéré comme confirmé sans validation du prestataire.':data.plan_code==='discovery'?'Vous utilisez actuellement l’accès gratuit. Vos données restent associées à votre compte.':'Les paiements et renouvellements en ligne ne sont pas encore activés.';
+  note.textContent=overdue?'La date de fin est dépassée. Le renouvellement doit être vérifié ; aucun paiement ne sera considéré comme confirmé sans validation du prestataire.':data.plan_code==='discovery'?'Vous utilisez actuellement l’accès gratuit. Vos données restent associées à votre compte. Pendant le lancement, les exports CSV et les autres fonctions déjà disponibles restent gratuits ; les abonnements payants ne sont pas encore activés.':'Les paiements et renouvellements en ligne ne sont pas encore activés.';
   box.append(note);
   const requestTitle=document.createElement('h4');requestTitle.textContent='Faire évoluer ma formule';requestTitle.style.margin='12px 0 6px';
   box.append(requestTitle);
