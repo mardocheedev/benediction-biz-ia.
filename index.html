@@ -139,7 +139,7 @@
 </main>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-let supabase=null,session=null,editingClientId=null,editingSaleId=null,editingExpenseId=null,clientsCache=[];
+let supabase=null,session=null,entering=false,editingClientId=null,editingSaleId=null,editingExpenseId=null,clientsCache=[];
 const $=id=>document.getElementById(id),show=(id,on)=>$(id).classList.toggle('hidden',!on),msg=(id,t)=>$(id).textContent=t;
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const money=(n,c)=>c==='USD'?'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' FC';
@@ -161,7 +161,7 @@ $('savepassword').onclick=async()=>{msg('recoverymsg','');const p=$('newpassword
 $('logout').onclick=async()=>{await supabase.auth.signOut();session=null;show('dashboard',false);show('auth',true)};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
 $('openBackup').onclick=()=>{const tab=document.querySelector('[data-tab="backup"]');tab.click()};
-async function enter(){if(!session)return;show('landing',false);show('auth',false);show('dashboard',true);msg('welcome','Connecté : '+session.user.email);$('sdate').value=today();$('edate').value=today();await loadSubscription();await loadClients();await Promise.all([loadSales(),loadExpenses()]);await refreshDashboard()}
+async function enter(){if(!session||entering)return;entering=true;try{show('landing',false);show('auth',false);show('dashboard',true);msg('welcome','Connecté : '+session.user.email);$('sdate').value=today();$('edate').value=today();await loadSubscription();await loadClients();await Promise.all([loadSales(),loadExpenses()]);await refreshDashboard()}finally{entering=false}}
 async function loadSubscription(){
  const box=$('subscriptionSummary');
  box.innerHTML='<h3>Mon abonnement</h3><p class="muted">Chargement de votre formule…</p>';
