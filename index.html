@@ -238,11 +238,11 @@ async function loadSubscription(){
   box.append(requestInfo);
   const requestActions=document.createElement('div');requestActions.className='actions';
   const requestMessage=document.createElement('p');requestMessage.className='notice';requestMessage.setAttribute('aria-live','polite');
-  const {data:pendingRequest,error:requestError}=await supabase.from('plan_change_requests').select('requested_plan,created_at').eq('user_id',session.user.id).eq('status','pending').maybeSingle();
+  const {data:pendingRequest,error:requestError}=await supabase.from('plan_change_requests').select('requested_plan,status,created_at').eq('user_id',session.user.id).in('status',['pending','accepted']).order('created_at',{ascending:false}).limit(1).maybeSingle();
   if(requestError)throw requestError;
   if(pendingRequest){
    const names={essential:'Essentiel',professional:'Professionnel'};
-   requestMessage.textContent='Demande déjà envoyée pour la formule '+(names[pendingRequest.requested_plan]||pendingRequest.requested_plan)+'. Elle est en attente de traitement.';
+   requestMessage.textContent=pendingRequest.status==='accepted'?'Votre demande pour la formule '+(names[pendingRequest.requested_plan]||pendingRequest.requested_plan)+' a été acceptée. Le paiement reste à vérifier ; votre abonnement n’a pas encore changé.':'Demande déjà envoyée pour la formule '+(names[pendingRequest.requested_plan]||pendingRequest.requested_plan)+'. Elle est en attente de traitement.';
   }else{
    for(const code of ['essential','professional']){
     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Demander '+(code==='essential'?'Essentiel':'Professionnel');
